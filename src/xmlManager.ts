@@ -1,7 +1,8 @@
-import {XMLBuilder, XmlBuilderOptionsOptional, XMLParser, X2jOptionsOptional} from 'fast-xml-parser'
+import {XMLParser, X2jOptions } from 'fast-xml-parser'
 import { XMLElement } from './types'
+import XMLBuilder, { XmlBuilderOptions } from "fast-xml-builder"
 
-const XML_PARSE_OPTIONS: X2jOptionsOptional = {
+const XML_PARSE_OPTIONS: X2jOptions = {
     textNodeName: '_text',
     attributeNamePrefix: '',
     ignoreAttributes: false,
@@ -16,7 +17,7 @@ const XML_PARSE_OPTIONS: X2jOptionsOptional = {
           .replace(/&lt;/g, '<')
           .replace(/&gt;/g, '>')
 }
-const XML_BUILD_OPTIONS: XmlBuilderOptionsOptional = {
+const XML_BUILD_OPTIONS: XmlBuilderOptions = {
     textNodeName: '_text',
     attributeNamePrefix: '',
     ignoreAttributes: false,
