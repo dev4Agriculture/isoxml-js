@@ -9,6 +9,10 @@ import { TAGS } from "../baseEntities/constants"
 import { registerEntityClass } from "../classRegistry"
 import { ISOXMLManager } from "../ISOXMLManager"
 import { Entity, XMLElement } from "../types"
+import {
+    LineString as TurfLineString,
+    bbox as turfBbox
+} from "@turf/turf"
 
 export class ExtendedLineString extends LineString {
     public tag = TAGS.LineString
@@ -39,6 +43,24 @@ export class ExtendedLineString extends LineString {
                 ...c[2] != undefined && {PointUp: c[2] / 1000},
             }, isoxmlManager))
         }, isoxmlManager)
+    }
+
+    static toGeoJSON(lineString: LineString): TurfLineString {
+        if (lineString.attributes.Point?.length < 2) {
+            return null
+        }
+
+        const geoJSON: TurfLineString = {
+            type: 'LineString',
+            coordinates: lineString.attributes.Point.map(point => [
+                    point.attributes.PointEast,
+                    point.attributes.PointNorth
+                ].concat(point.attributes.PointUp ? [point.attributes.PointUp * 1000] : []))
+        }
+
+        geoJSON.bbox = turfBbox(geoJSON)
+
+        return geoJSON
     }
 }
 

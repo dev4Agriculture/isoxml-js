@@ -1,6 +1,10 @@
 import {
     area as turfArea,
     bbox as turfBbox,
+    booleanPointInPolygon,
+    lineSplit,
+    lineString as turfLineString,
+    MultiLineString as TurfMultiLineString,
     MultiPolygon as TurfMultiPolygon,
     Polygon as TurfPolygon
 } from "@turf/turf"
@@ -132,6 +136,52 @@ export class ExtendedPolygon extends Polygon {
                 })
             })
             return splittedPolygons
+        }
+    }
+
+    static clipLinesAtBoundary(
+        lines: TurfMultiLineString,
+        boundary: TurfPolygon | TurfMultiPolygon
+    ): TurfMultiLineString {
+        const boundaryFeature = {
+            type: 'Feature' as const,
+            properties: {},
+            geometry: boundary
+        }
+        const [minX, minY, maxX, maxY] = boundary.bbox ?? turfBbox(boundary)
+        const clippedLines = []
+
+        lines.coordinates.forEach(coordinates => {
+            let lineMinX = Infinity
+            let lineMinY = Infinity
+            let lineMaxX = -Infinity
+            let lineMaxY = -Infinity
+            coordinates.forEach(([x, y]) => {
+                if (x < lineMinX) lineMinX = x
+                if (y < lineMinY) lineMinY = y
+                if (x > lineMaxX) lineMaxX = x
+                if (y > lineMaxY) lineMaxY = y
+            })
+            if (lineMaxX < minX || lineMinX > maxX || lineMaxY < minY || lineMinY > maxY) return
+
+            const fragments = lineSplit(turfLineString(coordinates), boundaryFeature).features
+            const candidates = fragments.length
+                ? fragments.map(fragment => fragment.geometry.coordinates)
+                : [coordinates]
+            candidates.forEach(fragmentCoordinates => {
+                const middle = Math.floor((fragmentCoordinates.length - 1) / 2)
+                const a = fragmentCoordinates[middle]
+                const b = fragmentCoordinates[middle + 1]
+                const midpoint = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+                if (booleanPointInPolygon(midpoint, boundary)) {
+                    clippedLines.push(fragmentCoordinates)
+                }
+            })
+        })
+
+        return {
+            type: 'MultiLineString',
+            coordinates: clippedLines
         }
     }
 
