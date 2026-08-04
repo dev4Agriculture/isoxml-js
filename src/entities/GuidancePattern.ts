@@ -138,7 +138,7 @@ export class ExtendedGuidancePattern extends GuidancePattern {
                 const newLineString = lineOffset(
                     referenceLine,
                     factor * (i + 1) * swathWidth,
-                    { units: 'meters' } // TODO: check unit
+                    { units: 'millimeters' }
                 )
                 geoJSON.coordinates.push(newLineString.geometry.coordinates)
             }
