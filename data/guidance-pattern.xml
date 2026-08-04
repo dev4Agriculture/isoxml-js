@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ISO11783_TaskData VersionMajor="4" VersionMinor="2" ManagementSoftwareManufacturer="FMIS" ManagementSoftwareVersion="1.0" DataTransferOrigin="1">
+  <PFD A="PFD1" C="Test field" D="0">
+    <PLN A="1" B="Field boundary">
+      <LSG A="1">
+        <PNT A="2" C="51.999" D="7.999" />
+        <PNT A="2" C="51.999" D="8.002" />
+        <PNT A="2" C="52.001" D="8.002" />
+        <PNT A="2" C="52.001" D="7.999" />
+        <PNT A="2" C="51.999" D="7.999" />
+      </LSG>
+    </PLN>
+    <GGP A="GGP1">
+      <GPN A="GPN1" B="AB reference line toGeoJSON test" C="1" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN2" B="left and right swath propagation toGeoJSON test" C="1" E="1" N="2" O="1">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN3" B="A plus heading toGeoJSON test" C="2" G="90" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN4" B="unsupported pivot toGeoJSON error test" C="4" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN5" B="warning test for multiple LineString children" C="1" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN6" B="warning test for AB pattern with too few points" C="1" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN7" B="warning test for A plus pattern without heading" C="2" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN8" B="warning test for Curve pattern with too few points" C="3" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN9" B="warning test for Spiral pattern with too few points" C="5" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+        </LSG>
+      </GPN>
+      <GPN A="GPN10" B="warning test for A plus pattern with no points" C="2" G="90" N="0" O="0">
+        <LSG A="5" C="10000" />
+      </GPN>
+      <GPN A="GPN11" B="warning test for Pivot pattern with no points" C="4" N="0" O="0">
+        <LSG A="5" C="10000" />
+      </GPN>
+      <GPN A="GPN12" B="warning test for missing LineString child" C="1" N="0" O="0" />
+    </GGP>
+  </PFD>
+</ISO11783_TaskData>
