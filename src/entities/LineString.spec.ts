@@ -1,8 +1,6 @@
-import { readFileSync } from "fs";
 import { ISOXMLManager } from "../ISOXMLManager"
 import { LineStringLineStringTypeEnum } from "../baseEntities"
 import { ExtendedLineString } from "./LineString"
-import { GeoJsonLayer } from "deck.gl";
 
 describe("LineString Entity", () => {
     it("should be constructed from GeoJSON without altitude - version 4", async () => {
