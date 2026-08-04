@@ -11,19 +11,19 @@
       </LSG>
     </PLN>
     <GGP A="GGP1">
-      <GPN A="GPN1" B="AB reference line toGeoJSON test" C="1" N="0" O="0">
+      <GPN A="GPN1" B="AB reference line toGeoJSON test" C="1" F="4" N="0" O="0">
         <LSG A="5" C="10000">
           <PNT A="9" C="52" D="8" />
           <PNT A="9" C="52" D="8.001" />
         </LSG>
       </GPN>
-      <GPN A="GPN2" B="left and right swath propagation toGeoJSON test" C="1" E="1" N="2" O="1">
+      <GPN A="GPN2" B="left and right swath propagation toGeoJSON test" C="1" E="1" F="4" N="2" O="1">
         <LSG A="5" C="10000">
           <PNT A="9" C="52" D="8" />
           <PNT A="9" C="52" D="8.001" />
         </LSG>
       </GPN>
-      <GPN A="GPN3" B="A plus heading toGeoJSON test" C="2" G="90" N="0" O="0">
+      <GPN A="GPN3" B="A plus heading toGeoJSON test" C="2" F="4" G="90" N="0" O="0">
         <LSG A="5" C="10000">
           <PNT A="9" C="52" D="8" />
           <PNT A="9" C="52" D="8.001" />
@@ -72,6 +72,44 @@
         <LSG A="5" C="10000" />
       </GPN>
       <GPN A="GPN12" B="warning test for missing LineString child" C="1" N="0" O="0" />
+      <GPN A="GPN13" B="boundary polygon clipping test" C="1" F="1" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+        <PLN A="1" B="Guidance pattern boundary">
+          <LSG A="1">
+            <PNT A="2" C="51.999" D="7.999" />
+            <PNT A="2" C="51.9988" D="8.0012" />
+            <PNT A="2" C="51.9993" D="8.002" />
+            <PNT A="2" C="52.0007" D="8.002" />
+            <PNT A="2" C="52.0012" D="8.0015" />
+            <PNT A="2" C="52.0011" D="7.9995" />
+            <PNT A="2" C="52.0006" D="7.999" />
+            <PNT A="2" C="51.999" D="7.999" />
+          </LSG>
+          <LSG A="2">
+            <PNT A="2" C="51.9998" D="7.9993" />
+            <PNT A="2" C="51.9998" D="7.9996" />
+            <PNT A="2" C="52.0002" D="7.9996" />
+            <PNT A="2" C="52.0002" D="7.9993" />
+            <PNT A="2" C="51.9998" D="7.9993" />
+          </LSG>
+          <LSG A="2">
+            <PNT A="2" C="51.99975" D="8.0004" />
+            <PNT A="2" C="51.99975" D="8.0008" />
+            <PNT A="2" C="52.00025" D="8.0008" />
+            <PNT A="2" C="52.00025" D="8.0004" />
+            <PNT A="2" C="51.99975" D="8.0004" />
+          </LSG>
+        </PLN>
+      </GPN>
+      <GPN A="GPN14" B="extension without boundary polygon test" C="1" F="1" N="0" O="0">
+        <LSG A="5" C="10000">
+          <PNT A="9" C="52" D="8" />
+          <PNT A="9" C="52" D="8.001" />
+        </LSG>
+      </GPN>
     </GGP>
   </PFD>
 </ISO11783_TaskData>
