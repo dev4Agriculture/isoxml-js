@@ -1,11 +1,22 @@
-import { GuidancePattern, GuidancePatternAttributes, GuidancePatternGuidancePatternTypeEnum } from "../baseEntities"
+import {
+    GuidancePattern,
+    GuidancePatternAttributes,
+    GuidancePatternGuidancePatternPropagationDirectionEnum,
+    GuidancePatternGuidancePatternTypeEnum
+} from "../baseEntities"
 import { TAGS } from "../baseEntities/constants"
 import { registerEntityClass } from "../classRegistry"
 import { ISOXMLManager } from "../ISOXMLManager"
 import { Entity, XMLElement } from "../types"
 import {
-    MultiLineString as TurfMultiLineString
-} from "@turf/turf"
+    lineString as turfLineString,
+    MultiLineString as TurfMultiLineString,
+} from "@turf/helpers"
+import destination from "@turf/destination"
+import lineOffset from "@turf/line-offset"
+import { ExtendedLineString } from "./LineString"
+
+const NUM_SWATHS_UNBOUND = 50
 
 export class ExtendedGuidancePattern extends GuidancePattern {
     public tag = TAGS.GuidancePattern
@@ -64,7 +75,79 @@ export class ExtendedGuidancePattern extends GuidancePattern {
     }
 
     static toGeoJSON(guidancePattern: GuidancePattern): TurfMultiLineString {
+        // ensure AB, A+ or Curve type
+        const type = guidancePattern.attributes.GuidancePatternType
+        if (![
+            GuidancePatternGuidancePatternTypeEnum.A,
+            GuidancePatternGuidancePatternTypeEnum.AB,
+            GuidancePatternGuidancePatternTypeEnum.Curve
+        ].includes(type)) {
+            throw new Error('GeoJSON for GuidancePatterns of Type Pivot or Spiral are not supported yet')
+        }
 
+        // create initial line string for reference
+        const lineString = guidancePattern.attributes.LineString.at(0) as ExtendedLineString
+        const coords = lineString.toCoordinatesArray()
+
+
+        // initialize result geoJSON
+        const geoJSON: TurfMultiLineString = {
+            type: 'MultiLineString',
+            coordinates: [coords]
+        }
+
+        // GuidancePattern type A+: create second reference point
+        if (type === GuidancePatternGuidancePatternTypeEnum.A) {
+            const heading = guidancePattern.attributes.GuidancePatternHeading
+            if (heading == undefined) {
+                throw new Error('Can not generate GeoJSON: GuidancePattern of type A+ requires a heading defined.')
+            }
+
+            const headingToBearing = (heading: number): number => {
+                const normalized = ((heading % 360) + 360) % 360
+                return normalized > 180 ? normalized - 360 : normalized
+            }
+
+            const pointA = coords[0]
+            const pointB = destination(pointA, 1, headingToBearing(heading), {units: 'meters'}).geometry.coordinates
+            geoJSON.coordinates = [[pointA, pointB]]
+        }
+
+        // propagate left/right by swath width
+        const propDirection = guidancePattern.attributes.GuidancePatternPropagationDirection
+        const numSwathsLeft = guidancePattern.attributes.NumberOfSwathsLeft ?? NUM_SWATHS_UNBOUND
+        const numSwathsRight = guidancePattern.attributes.NumberOfSwathsRight ?? NUM_SWATHS_UNBOUND
+        const swathWidth = lineString.attributes.LineStringWidth
+        if (swathWidth == undefined) {
+            throw new Error("Can not generate GeoJSON: GuidancePattern requires a swathe width (defined in LineString)")
+        }
+
+        const propBoth =
+            propDirection == undefined ||
+            propDirection === GuidancePatternGuidancePatternPropagationDirectionEnum.BothDirections
+        const propLeft =
+            propBoth ||
+            propDirection === GuidancePatternGuidancePatternPropagationDirectionEnum.LeftDirectionOnly
+        const propRight =
+            propBoth ||
+            propDirection === GuidancePatternGuidancePatternPropagationDirectionEnum.RightDirectionOnly
+
+        const referenceLine = turfLineString(geoJSON.coordinates[0])
+        const propagateRefLine = (factor: number, amount: number) => {
+            for (let i = 0; i < amount; ++i) {
+                const newLineString = lineOffset(
+                    referenceLine,
+                    factor * (i + 1) * swathWidth,
+                    { units: 'meters' } // TODO: check unit
+                )
+                geoJSON.coordinates.push(newLineString.geometry.coordinates)
+            }
+        }
+        if (propLeft)  propagateRefLine( 1, numSwathsLeft)
+        if (propRight) propagateRefLine(-1, numSwathsRight)
+
+        // TDOO: cut at boundary polygon
+        return geoJSON
     }
 }
 
