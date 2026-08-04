@@ -75,6 +75,34 @@ describe("GuidancePattern Entity", () => {
             expect(geoJSON.coordinates[0][1][1]).toBeCloseTo(52, 4)
         })
 
+        it("should extend and clip guidance lines at the boundary polygon", async () => {
+            const isoxmlManager = await parseFixture(FIXTURE_FILENAME)
+            const guidancePattern = getGuidancePattern(isoxmlManager, "GPN13")
+
+            const geoJSON = ExtendedGuidancePattern.toGeoJSON(guidancePattern)
+
+            expect(geoJSON.coordinates).toHaveLength(3)
+            expect(geoJSON.coordinates[0][0][0]).toBeCloseTo(7.999, 6)
+            expect(geoJSON.coordinates[0][0][1]).toBeCloseTo(52, 6)
+            expect(geoJSON.coordinates[0].at(-1)[0]).toBeCloseTo(7.9993, 6)
+            expect(geoJSON.coordinates[1][0][0]).toBeCloseTo(7.9996, 6)
+            expect(geoJSON.coordinates[1].at(-1)[0]).toBeCloseTo(8.0004, 6)
+            expect(geoJSON.coordinates[2][0][0]).toBeCloseTo(8.0008, 6)
+            expect(geoJSON.coordinates[2].at(-1)[0]).toBeCloseTo(8.002, 6)
+            expect(geoJSON.coordinates[2].at(-1)[1]).toBeCloseTo(52, 6)
+        })
+
+        it("should extend guidance lines without a boundary polygon", async () => {
+            const isoxmlManager = await parseFixture(FIXTURE_FILENAME)
+            const guidancePattern = getGuidancePattern(isoxmlManager, "GPN14")
+
+            const geoJSON = ExtendedGuidancePattern.toGeoJSON(guidancePattern)
+            const coordinates = geoJSON.coordinates[0]
+
+            expect(distance(coordinates[0], [8, 52], {units: "meters"})).toBeCloseTo(500, 0)
+            expect(distance(coordinates.at(-1), [8.001, 52], {units: "meters"})).toBeCloseTo(500, 0)
+        })
+
         it("should reject unsupported guidance pattern types", async () => {
             const isoxmlManager = await parseFixture(FIXTURE_FILENAME)
             const guidancePattern = getGuidancePattern(isoxmlManager, "GPN4")

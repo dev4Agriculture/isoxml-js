@@ -1,6 +1,7 @@
 import {
     GuidancePattern,
     GuidancePatternAttributes,
+    GuidancePatternGuidancePatternExtensionEnum,
     GuidancePatternGuidancePatternPropagationDirectionEnum,
     GuidancePatternGuidancePatternTypeEnum
 } from "../baseEntities"
@@ -13,8 +14,11 @@ import {
     MultiLineString as TurfMultiLineString,
 } from "@turf/helpers"
 import destination from "@turf/destination"
+import bearing from "@turf/bearing"
+import distance from "@turf/distance"
 import lineOffset from "@turf/line-offset"
 import { ExtendedLineString } from "./LineString"
+import { ExtendedPolygon } from "./Polygon"
 
 const NUM_SWATHS_UNBOUND = 50
 
@@ -113,15 +117,58 @@ export class ExtendedGuidancePattern extends GuidancePattern {
             geoJSON.coordinates = [[pointA, pointB]]
         }
 
-        // propagate left/right by swath width
-        const propDirection = guidancePattern.attributes.GuidancePatternPropagationDirection
-        const numSwathsLeft = guidancePattern.attributes.NumberOfSwathsLeft ?? NUM_SWATHS_UNBOUND
-        const numSwathsRight = guidancePattern.attributes.NumberOfSwathsRight ?? NUM_SWATHS_UNBOUND
         const swathWidth = lineString.attributes.LineStringWidth
         if (swathWidth == undefined) {
             throw new Error("Can not generate GeoJSON: GuidancePattern requires a swathe width (defined in LineString)")
         }
 
+        // extend line
+        const extension = guidancePattern.attributes.GuidancePatternExtension
+        const extendBoth =
+            extension == undefined ||
+            extension === GuidancePatternGuidancePatternExtensionEnum.FromBothFirstAndLastPoint
+        const extendFromFirst =
+            extendBoth ||
+            extension === GuidancePatternGuidancePatternExtensionEnum.FromFirstPointAOnly
+        const extendFromLast =
+            extendBoth ||
+            extension === GuidancePatternGuidancePatternExtensionEnum.FromLastPointBOnly
+
+        const boundaryPolygon = ExtendedPolygon.toGeoJSON(guidancePattern.attributes.BoundaryPolygon)
+        const coordinates = geoJSON.coordinates[0]
+        let boundaryCorners: number[][]
+        if (boundaryPolygon) {
+            const [minX, minY, maxX, maxY] = boundaryPolygon.bbox
+            boundaryCorners = [
+                [minX, minY],
+                [minX, maxY],
+                [maxX, minY],
+                [maxX, maxY]
+            ]
+        }
+        const extendedPoint = (previousPoint: number[], endpoint: number[]): number[] => {
+            const extensionDistance = boundaryPolygon
+                ? Math.max(...boundaryCorners.map(corner =>
+                    distance(endpoint, corner, {units: 'meters'})
+                )) * 1.01
+                : NUM_SWATHS_UNBOUND * swathWidth / 1000
+            return destination(endpoint, extensionDistance, bearing(previousPoint, endpoint), {
+                units: 'meters'
+            }).geometry.coordinates
+        }
+
+        if (extendFromFirst) {
+            coordinates.unshift(extendedPoint(coordinates[1], coordinates[0]))
+        }
+        if (extendFromLast) {
+            const last = coordinates.length - 1
+            coordinates.push(extendedPoint(coordinates[last - 1], coordinates[last]))
+        }
+
+        // propagate left/right by swath width
+        const propDirection = guidancePattern.attributes.GuidancePatternPropagationDirection
+        const numSwathsLeft = guidancePattern.attributes.NumberOfSwathsLeft ?? NUM_SWATHS_UNBOUND
+        const numSwathsRight = guidancePattern.attributes.NumberOfSwathsRight ?? NUM_SWATHS_UNBOUND
         const propBoth =
             propDirection == undefined ||
             propDirection === GuidancePatternGuidancePatternPropagationDirectionEnum.BothDirections
@@ -146,7 +193,9 @@ export class ExtendedGuidancePattern extends GuidancePattern {
         if (propLeft)  propagateRefLine( 1, numSwathsLeft)
         if (propRight) propagateRefLine(-1, numSwathsRight)
 
-        // TDOO: cut at boundary polygon
+        if (boundaryPolygon) {
+            geoJSON.coordinates = ExtendedPolygon.clipLinesAtBoundary(geoJSON, boundaryPolygon).coordinates
+        }
         return geoJSON
     }
 }
