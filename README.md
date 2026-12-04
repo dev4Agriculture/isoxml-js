@@ -1,3 +1,11 @@
+> **Deprecated:** Use upstream [ISOXML.js](https://github.com/dev4Agriculture/isoxml-js)
+> (`isoxml`) instead of `isoxml-angular`. Upstream `isoxml@1.11.2` ships an ES module
+> build and regular runtime enums instead of `const enum`s, addressing the
+> Angular build issues this fork was created to fix.
+>
+> To migrate, install `isoxml`, change imports from `isoxml-angular` to `isoxml`,
+> and verify your Angular production build before removing `isoxml-angular`.
+
 ## Introduction
 
 ISOXML.js is a JavaScript library to parse and generate ISOXML (ISO11783-10) files.
